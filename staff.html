@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CareGuard staff console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#F4F6F8;--card:#FFFFFF;--line:#E2E6EA;--ink:#0E1726;--muted:#5B6675;--body:#3A4554;--brand:#0B5E5A;--brand-soft:#E6F4F1;
+        --ok:#166534;--ok-bg:#DCFCE7;--ok-bar:#16A34A;--wait:#92400E;--wait-bg:#FEF3C7;--wait-bar:#D97706;--bad:#991B1B;--bad-bg:#FEE2E2;--bad-bar:#DC2626}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif}
+  button{font-family:inherit;cursor:pointer}
+  .mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+  .head{font-family:'Space Grotesk',Inter,sans-serif}
+  .wrap{max-width:1360px;margin:0 auto;padding:28px 32px 48px;display:flex;flex-direction:column;gap:20px}
+  header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:40px;height:40px;border-radius:10px;background:var(--brand);display:flex;align-items:center;justify-content:center}
+  .pill{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600;background:#EEF1F4;color:var(--muted)}
+  .pill.live{background:var(--brand-soft);color:var(--brand)}
+  .pill i{width:8px;height:8px;border-radius:50%;background:currentColor}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+  h2{margin:0;font-family:'Space Grotesk',Inter,sans-serif;font-size:18px;font-weight:600}
+  .login{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .login input{flex:1 1 260px;min-height:44px;border:1px solid #D5DBE1;border-radius:10px;padding:0 12px;font-size:14px}
+  .btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #D5DBE1;background:#fff;color:var(--ink);font-size:14px;font-weight:500}
+  .btn.primary{border:0;background:var(--brand);color:#fff;font-weight:600}
+  .emergency{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:18px 20px;border-radius:14px;background:#B91C1C;color:#fff}
+  .emergency .btn{border:0;background:#fff;color:var(--bad);font-weight:600}
+  .stats{display:flex;flex-wrap:wrap;gap:14px}
+  .stat{flex:1 1 180px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .stat .label{font-size:13px;color:var(--muted)}
+  .stat .num{font-family:'Space Grotesk',Inter,sans-serif;font-size:32px;font-weight:600;margin-top:4px}
+  .main{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+  .feed{flex:999 1 640px;min-width:0}
+  aside{flex:1 1 320px;display:flex;flex-direction:column;gap:20px}
+  .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px}
+  .tab{min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #D5DBE1;background:#fff;color:var(--ink);font-size:13px;font-weight:500}
+  .tab[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .scroll{overflow-x:auto}
+  .grid{display:grid;grid-template-columns:88px 70px 190px 130px 150px minmax(0,1fr);gap:12px;align-items:center;padding:12px 8px;border-bottom:1px solid #EEF1F4;font-size:14px;min-width:820px}
+  .grid.th{padding:0 8px 10px;border-bottom:1px solid var(--line);font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .risk{display:flex;align-items:center;gap:8px}
+  .track{flex:1;height:6px;border-radius:3px;background:#EEF1F4}.track div{height:6px;border-radius:3px}
+  .badge{padding:3px 8px;border-radius:6px;font-size:12px;font-weight:600;align-self:flex-start}
+  .ALLOW{background:var(--ok-bg);color:var(--ok)}.STEP_UP{background:var(--wait-bg);color:var(--wait)}.DENY{background:var(--bad-bg);color:var(--bad)}
+  .small{font-size:12px;color:var(--muted)}
+  .why{font-size:13px;color:var(--body)}
+  .alert{border:1px solid #F3C9C9;background:#FFF6F6;border-radius:10px;padding:12px 14px}
+  .alert b{font-size:14px;color:var(--bad)}.alert div{font-size:13px;color:var(--body);margin-top:4px}
+  .anom{border:1px solid #F0D9A8;background:#FFFBF0;border-radius:10px;padding:12px 14px}
+  .anom.high{border-color:#F3C9C9;background:#FFF6F6}
+  .anom b{font-size:14px}.anom div{font-size:13px;color:var(--body);margin-top:4px}
+  .sev{display:inline-block;padding:2px 6px;border-radius:5px;font-size:11px;font-weight:700;text-transform:uppercase;margin-right:6px}
+  .sev.high{background:var(--bad-bg);color:var(--bad)}.sev.medium{background:var(--wait-bg);color:var(--wait)}.sev.low{background:#EEF1F4;color:var(--muted)}
+  .chain{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:10px;background:var(--brand-soft)}
+  .chain.broken{background:var(--bad-bg)}
+  .empty{padding:24px 8px;color:var(--muted);font-size:14px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="brand">
+    <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></div>
+    <div><div class="head" style="font-size:20px;font-weight:600;line-height:1.1">CareGuard</div>
+         <div style="font-size:13px;color:var(--muted)">Staff console · Policy gateway</div></div>
+  </div>
+  <div id="conn" class="pill"><i></i><span>Not connected</span></div>
+</header>
+
+<section id="login" class="card login" aria-label="Staff sign-in">
+  <label for="key" style="font-size:14px;font-weight:500">Staff key</label>
+  <input id="key" type="password" autocomplete="off" placeholder="Printed in the gateway terminal when it starts">
+  <button class="btn primary" id="connectBtn">Connect</button>
+</section>
+
+<section id="emergency" class="emergency" aria-live="assertive" hidden>
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+  <div style="flex:1 1 320px">
+    <div id="emTitle" style="font-size:16px;font-weight:600"></div>
+    <div id="emNote" style="font-size:14px;opacity:.92;margin-top:2px"></div>
+  </div>
+  <button class="btn" id="ackBtn">Acknowledge</button>
+</section>
+
+<section class="stats" aria-label="Since the gateway started">
+  <div class="stat"><div class="label">Requests</div><div class="num" id="nAll">0</div></div>
+  <div class="stat"><div class="label" style="color:var(--ok)">Allowed</div><div class="num" id="nAllow">0</div></div>
+  <div class="stat"><div class="label" style="color:var(--wait)">Needed patient approval</div><div class="num" id="nStep">0</div></div>
+  <div class="stat"><div class="label" style="color:var(--bad)">Blocked</div><div class="num" id="nDeny">0</div></div>
+  <div class="stat"><div class="label">Emergencies</div><div class="num" id="nEm">0</div></div>
+</section>
+
+<div class="main">
+  <section class="card feed" aria-label="Live decisions">
+    <div class="bar"><h2>Live decisions</h2><div class="tabs" id="tabs"></div></div>
+    <div class="scroll">
+      <div class="grid th"><div>Time</div><div>Patient</div><div>Action</div><div>Risk</div><div>Decision</div><div>Why</div></div>
+      <div id="rows"><div class="empty">Waiting for the assistant's first request…</div></div>
+    </div>
+  </section>
+
+  <aside>
+    <section class="card" aria-label="Unusual activity" style="display:flex;flex-direction:column;gap:12px">
+      <h2>Unusual activity</h2>
+      <div id="anoms" style="display:flex;flex-direction:column;gap:10px"><div class="empty" style="padding:4px 0">Nothing unusual so far.</div></div>
+    </section>
+
+    <section class="card" aria-label="Security alerts" style="display:flex;flex-direction:column;gap:12px">
+      <h2>Security alerts</h2>
+      <div id="alerts" style="display:flex;flex-direction:column;gap:12px"><div class="empty" style="padding:4px 0">No blocked requests yet.</div></div>
+      <button class="btn" id="pauseBtn" hidden></button>
+    </section>
+
+    <section id="audit" class="card" aria-label="Audit log" style="display:flex;flex-direction:column;gap:12px">
+      <h2>Audit log</h2>
+      <div id="chain" class="chain" hidden>
+        <svg id="chainIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B5E5A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+        <div><div id="chainTitle" style="font-size:14px;font-weight:600"></div><div id="chainSub" style="font-size:13px;color:var(--body)"></div></div>
+      </div>
+      <div id="lastHash" class="mono" style="font-size:12px;color:var(--muted);overflow-wrap:anywhere"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn primary" id="verifyBtn">Verify chain</button></div>
+    </section>
+  </aside>
+</div>
+</div>
+
+<script>
+// Every value from the server is shown with textContent or esc(), never as raw HTML:
+// tool names, notes and reasons can come from a hacked agent.
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const time = ts => new Date(ts * 1000).toLocaleTimeString('en-GB');
+const LABEL = {ALLOW: 'Allowed', STEP_UP: 'Needs approval', DENY: 'Blocked'};
+const BAR = {ALLOW: 'var(--ok-bar)', STEP_UP: 'var(--wait-bar)', DENY: 'var(--bad-bar)'};
+const OUTCOME = {APPROVED: 'Patient approved', DENIED: 'Patient denied', LOCKED: 'Locked: wrong codes', EXPIRED: 'Expired, no answer'};
+
+let KEY = '', ws = null, filter = 'all';
+const S = {decisions: [], outcomes: {}, alerts: [], emergencies: [], acked: new Set(), paused: new Map(), anomalies: [], payments: []};
+const RULE = {repeated_blocks: 'Repeated blocked requests', record_burst: 'Burst of record requests', probing: 'Probing for more records',
+              patient_refusals: 'Patient keeps refusing requests', quiet_hours: 'Activity at night'};
+
+function headline(why) {
+  const w = why.join(' ').toLowerCase();
+  if (w.includes('paused')) return 'Request while assistant was paused';
+  if (w.includes('invoice')) return "Another patient's bill";
+  if (w.includes('different patient')) return "Another patient's records";
+  if (w.includes('unknown tool')) return 'Unknown action';
+  if (w.includes('rejected input')) return 'Malformed or injected input';
+  if (w.includes('token')) return 'Token reused for a different request';
+  if (w.includes('external recipient')) return 'Records sent outside the hospital';
+  if (w.includes('wrong code')) return 'Approval locked after wrong codes';
+  return 'Blocked request';
+}
+
+function take(m) {
+  if (m.type === 'decision') S.decisions.push(m);
+  if (m.type === 'approval_outcome') S.outcomes[m.approval_id] = m.status;
+  if (m.type === 'alert') S.alerts.push(m);
+  if (m.type === 'emergency') { S.emergencies.push(m); if (m.acked) S.acked.add(m.id); }
+  if (m.type === 'emergency_ack') S.acked.add(m.emergency_id);
+  if (m.type === 'paused') m.paused ? S.paused.set(m.patient, m.by || 'staff') : S.paused.delete(m.patient);
+  if (m.type === 'anomaly') S.anomalies.push(m);
+  if (m.type === 'payment') S.payments.push(m);
+}
+
+function outcome(d) {
+  if (d.decision === 'DENY') return 'Agent stopped';
+  if (d.decision === 'ALLOW') return d.tool === 'emergency_assist' ? 'Staff alerted' : 'Executed';
+  return OUTCOME[S.outcomes[d.approval_id]] || 'Waiting for patient';
+}
+
+function render() {
+  const D = S.decisions, count = k => D.filter(d => d.decision === k).length;
+  $('nAll').textContent = D.length; $('nAllow').textContent = count('ALLOW');
+  $('nStep').textContent = count('STEP_UP'); $('nDeny').textContent = count('DENY');
+  $('nEm').textContent = S.emergencies.length;
+
+  const open = [...S.emergencies].reverse().find(e => !S.acked.has(e.id));
+  $('emergency').hidden = !open;
+  if (open) {
+    $('emTitle').textContent = `Emergency from patient ${open.patient} · ${time(open.ts)}`;
+    $('emNote').textContent = (open.note ? `“${open.note}” ` : '') + 'The patient was told to call 112 / 108.';
+    $('ackBtn').dataset.id = open.id;
+  }
+
+  $('tabs').innerHTML = [['all','All'],['ALLOW','Allowed'],['STEP_UP','Needs approval'],['DENY','Blocked']]
+    .map(([id, label]) => `<button class="tab" data-f="${id}" aria-pressed="${filter === id}">${label} · ${id === 'all' ? D.length : count(id)}</button>`).join('');
+
+  const rows = [...D].reverse().filter(d => filter === 'all' || d.decision === filter);
+  $('rows').innerHTML = rows.length ? rows.map(d => `
+    <div class="grid">
+      <div class="mono" style="font-size:13px;color:var(--muted)">${esc(time(d.ts))}</div>
+      <div>${esc(d.patient)}</div>
+      <div class="mono" style="font-size:13px;overflow-wrap:anywhere">${esc(d.tool)}</div>
+      <div class="risk"><div class="track"><div style="width:${Math.max(+d.score || 0, 3)}%;background:${BAR[d.decision]}"></div></div>
+        <span class="mono" style="font-size:13px;width:28px;text-align:right">${esc(d.score)}</span></div>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <span class="badge ${esc(d.decision)}">${esc(LABEL[d.decision] || d.decision)}</span>
+        <span class="small">${esc(outcome(d))}</span></div>
+      <div class="why">${d.why.map(esc).join(' · ')}</div>
+    </div>`).join('') : `<div class="empty">${D.length ? 'Nothing in this filter.' : "Waiting for the assistant's first request…"}</div>`;
+
+  const A = [...S.alerts].reverse().slice(0, 6);
+  $('alerts').innerHTML = A.length ? A.map(a => `
+    <div class="alert"><b>${esc(headline(a.why))}</b>
+      <div>${esc(a.patient)} · ${esc(time(a.ts))}${a.tool ? ' · ' + esc(a.tool) : ''}<br>${a.why.map(esc).join(' · ')}</div></div>`).join('')
+    : '<div class="empty" style="padding:4px 0">No blocked requests yet.</div>';
+
+  const N = [...S.anomalies].reverse().slice(0, 5);
+  $('anoms').innerHTML = N.length ? N.map(a => `
+    <div class="anom ${a.severity === 'high' ? 'high' : ''}"><b><span class="sev ${esc(a.severity)}">${esc(a.severity)}</span>${esc(RULE[a.rule] || a.rule)}</b>
+      <div>${esc(a.patient)} · ${esc(time(a.ts))} · ${esc(a.detail)}</div><div><b style="font-size:13px">${esc(a.action)}</b></div></div>`).join('')
+    : '<div class="empty" style="padding:4px 0">Nothing unusual so far.</div>';
+
+  const who = A[0]?.patient || N[0]?.patient || [...S.paused.keys()][0];
+  $('pauseBtn').hidden = !who;
+  if (who) {
+    const paused = S.paused.has(who);
+    $('pauseBtn').dataset.patient = who; $('pauseBtn').dataset.verb = paused ? 'resume' : 'pause';
+    $('pauseBtn').textContent = paused ? `Resume ${who}'s assistant (${S.paused.get(who) === 'auto' ? 'auto-paused' : 'paused by staff'})` : `Pause ${who}'s assistant`;
+  }
+}
+
+function connect() {
+  KEY = $('key').value.trim();
+  if (!KEY) return;
+  if (ws) ws.close();
+  ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/staff`);
+  ws.onopen = () => ws.send(KEY);                        // key goes in the first message, not the URL
+  ws.onclose = e => {
+    $('conn').className = 'pill'; $('conn').lastElementChild.textContent = e.code === 4401 ? 'Wrong staff key' : 'Disconnected';
+    $('login').hidden = false;
+  };
+  ws.onmessage = e => {
+    const m = JSON.parse(e.data);
+    if (m.type === 'connected') {
+      $('conn').className = 'pill live'; $('conn').lastElementChild.textContent = 'Live · connected';
+      $('login').hidden = true;
+      Object.assign(S, {decisions: [], outcomes: {}, alerts: [], emergencies: [], acked: new Set(), paused: new Map(Object.entries(m.paused || {})), anomalies: [], payments: []});
+      return;
+    }
+    if (m.type === 'history') m.events.forEach(take); else take(m);
+    render();
+  };
+}
+
+async function post(path) {
+  const r = await fetch(path, {method: 'POST', headers: {'x-staff-key': KEY}});
+  if (!r.ok) alertBox(`${r.status}: ${(await r.json()).detail}`);
+}
+const alertBox = t => { $('lastHash').textContent = t; };
+
+$('connectBtn').onclick = connect;
+$('key').onkeydown = e => { if (e.key === 'Enter') connect(); };
+$('tabs').onclick = e => { const f = e.target.closest('[data-f]')?.dataset.f; if (f) { filter = f; render(); } };
+$('ackBtn').onclick = () => post(`/staff/emergencies/${encodeURIComponent($('ackBtn').dataset.id)}/ack`);
+$('pauseBtn').onclick = () => post(`/staff/patients/${encodeURIComponent($('pauseBtn').dataset.patient)}/${$('pauseBtn').dataset.verb}`);
+$('verifyBtn').onclick = async () => {
+  const r = await fetch('/audit', {headers: {'x-staff-key': KEY}});
+  if (!r.ok) return alertBox('Connect with the staff key first.');
+  const a = await r.json();
+  $('chain').hidden = false;
+  $('chain').className = a.chain_valid ? 'chain' : 'chain broken';
+  $('chainIcon').setAttribute('stroke', a.chain_valid ? '#0B5E5A' : '#991B1B');
+  $('chainTitle').textContent = a.chain_valid ? 'Hash chain intact' : 'Hash chain BROKEN';
+  $('chainTitle').style.color = a.chain_valid ? 'var(--brand)' : 'var(--bad)';
+  $('chainSub').textContent = a.chain_valid ? `${a.count} entries · nothing edited or deleted` : 'An entry was changed or removed';
+  $('lastHash').textContent = a.last_hash ? `Latest hash ${a.last_hash.slice(0, 8)}…${a.last_hash.slice(-8)} · checked ${new Date().toLocaleTimeString('en-GB')}` : 'No entries yet';
+};
+render();
+</script>
+</body>
+</html>

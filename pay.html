@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CareGuard secure payment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#F4F6F8;--line:#E2E6EA;--ink:#0E1726;--muted:#5B6675;--brand:#0B5E5A;--brand-soft:#E6F4F1;--bad:#991B1B;--bad-bg:#FEE2E2;--ok:#166534;--ok-bg:#DCFCE7}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:15px}
+  button,input,select{font:inherit}
+  .wrap{max-width:460px;margin:0 auto;padding:32px 16px;display:flex;flex-direction:column;gap:16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:12px}
+  h1{font-family:'Space Grotesk',Inter,sans-serif;font-size:22px;margin:0}
+  .muted{color:var(--muted)}.small{font-size:13px}
+  .btn{min-height:48px;border-radius:10px;border:0;background:var(--brand);color:#fff;font-weight:600;cursor:pointer}
+  input,select{min-height:44px;border:1px solid #D5DBE1;border-radius:10px;padding:0 12px;background:#fff}
+  label{font-size:14px;font-weight:500}
+  .amount{font-family:'Space Grotesk',Inter,sans-serif;font-size:36px;font-weight:600}
+  .trust{display:flex;gap:10px;align-items:flex-start;background:var(--brand-soft);color:var(--brand);border-radius:12px;padding:12px 14px;font-size:14px}
+  .bad{background:var(--bad-bg);color:var(--bad);border-radius:12px;padding:12px 14px;font-weight:500}
+  .good{background:var(--ok-bg);color:var(--ok);border-radius:12px;padding:12px 14px;font-weight:500}
+  .err{color:var(--bad);font-size:14px;min-height:20px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="display:flex;align-items:center;gap:12px">
+    <div style="width:40px;height:40px;border-radius:10px;background:var(--brand);display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></div>
+    <div><div style="font-family:'Space Grotesk',Inter,sans-serif;font-size:20px;font-weight:600;line-height:1.1">CareGuard</div><div class="small muted">Secure payment</div></div>
+  </div>
+
+  <div class="trust"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+    <span>This page belongs to CareGuard (<b id="host"></b>). The link was made by CareGuard, not typed by your assistant, and only you can pay on it.</span></div>
+
+  <form id="login" class="card" hidden>
+    <h1>Log in to pay</h1>
+    <label for="user">Username</label><input id="user" autocomplete="username" required>
+    <label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password" required>
+    <div class="err" id="loginErr"></div>
+    <button class="btn">Log in</button>
+  </form>
+
+  <form id="payForm" class="card" hidden>
+    <div class="small muted">Paying for</div>
+    <h1 id="desc"></h1>
+    <div class="small muted" id="meta"></div>
+    <div class="amount" id="amount"></div>
+    <label for="method">Pay with</label>
+    <select id="method"><option>UPI</option><option>Card</option><option>Net banking</option></select>
+    <div class="err" id="payErr"></div>
+    <button class="btn" id="payBtn">Pay</button>
+    <div class="small muted" id="expires"></div>
+  </form>
+
+  <div id="done" class="card" hidden></div>
+  <div id="problem" class="bad" hidden></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const inr = n => '₹' + Number(n).toLocaleString('en-IN');
+const LINK = location.pathname.split('/').pop();
+let TOKEN = localStorage.getItem('cg_token');
+$('host').textContent = location.host;
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, {...opts, headers: {'Content-Type': 'application/json', 'x-patient-key': TOKEN || ''}});
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(typeof body.detail === 'string' ? body.detail : 'Something went wrong'); e.status = r.status; throw e; }
+  return body;
+}
+async function load() {
+  if (!TOKEN) { $('login').hidden = false; return; }
+  try {
+    const d = await api(`/patient/paylinks/${encodeURIComponent(LINK)}`);
+    $('login').hidden = true; $('payForm').hidden = false;
+    $('desc').textContent = d.invoice.description;
+    $('meta').textContent = `Bill ${d.invoice.id} · for ${d.patient}`;
+    $('amount').textContent = inr(d.invoice.amount);
+    $('payBtn').textContent = `Pay ${inr(d.invoice.amount)}`;
+    $('expires').textContent = `This link works once and expires in ${Math.ceil(d.expires_in / 60)} minutes.`;
+  } catch (e) {
+    if (e.status === 401) { TOKEN = null; localStorage.removeItem('cg_token'); $('login').hidden = false; return; }
+    $('problem').hidden = false; $('problem').textContent = e.message.charAt(0).toUpperCase() + e.message.slice(1) + '.';
+  }
+}
+$('login').onsubmit = async e => {
+  e.preventDefault(); $('loginErr').textContent = '';
+  try {
+    const r = await api('/patient/login', {method: 'POST', body: JSON.stringify({username: $('user').value, password: $('pass').value})});
+    TOKEN = r.token; localStorage.setItem('cg_token', TOKEN); load();
+  } catch (err) { $('loginErr').textContent = err.message; }
+};
+$('payForm').onsubmit = async e => {
+  e.preventDefault(); $('payBtn').disabled = true; $('payErr').textContent = '';
+  try {
+    const t = await api(`/patient/paylinks/${encodeURIComponent(LINK)}/pay`, {method: 'POST', body: JSON.stringify({method: $('method').value})});
+    $('payForm').hidden = true; $('done').hidden = false;
+    $('done').innerHTML = '<div class="good">Payment done</div><h1></h1><div class="small muted"></div><a href="/portal">Back to your portal</a>';
+    $('done').querySelector('h1').textContent = `${inr(t.amount)} paid`;
+    $('done').querySelector('.small').textContent = `${t.description} · ${t.method} · Ref ${t.id}`;
+  } catch (err) { $('payErr').textContent = err.message; $('payBtn').disabled = false; }
+};
+load();
+</script>
+</body>
+</html>

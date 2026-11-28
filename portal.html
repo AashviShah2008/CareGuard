@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CareGuard patient portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#F4F6F8;--card:#fff;--line:#E2E6EA;--ink:#0E1726;--muted:#5B6675;--body:#3A4554;--brand:#0B5E5A;--brand-soft:#E6F4F1;
+        --ok:#166534;--ok-bg:#DCFCE7;--wait:#92400E;--wait-bg:#FEF3C7;--bad:#991B1B;--bad-bg:#FEE2E2}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:15px}
+  button,input,select{font:inherit}
+  h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;margin:0}
+  h2{font-size:20px}h3{font-size:16px}
+  .wrap{max-width:1280px;margin:0 auto;padding:24px 28px 48px;display:flex;flex-direction:column;gap:18px}
+  header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:40px;height:40px;border-radius:10px;background:var(--brand);display:flex;align-items:center;justify-content:center;flex:none}
+  .muted{color:var(--muted)}.small{font-size:13px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+  .btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #D5DBE1;background:#fff;color:var(--ink);font-weight:500;cursor:pointer}
+  .btn.primary{border:0;background:var(--brand);color:#fff;font-weight:600}
+  .btn.danger{border:1px solid #F3C9C9;color:var(--bad)}
+  .btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+  input,select{min-height:44px;border:1px solid #D5DBE1;border-radius:10px;padding:0 12px;background:#fff}
+  label{font-size:14px;font-weight:500}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;font-size:13px;font-weight:600}
+  .pill i{width:8px;height:8px;border-radius:50%;background:currentColor}
+  .on{background:var(--brand-soft);color:var(--brand)}.off{background:#EEF1F4;color:var(--muted)}.warn{background:var(--bad-bg);color:var(--bad)}
+  nav{display:flex;flex-wrap:wrap;gap:6px}
+  nav button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #D5DBE1;background:#fff;color:var(--ink);font-weight:500;cursor:pointer}
+  nav button[aria-current="page"]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .count{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:#D97706;color:#fff;font-size:12px;line-height:20px;text-align:center}
+  .layout{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+  .main{flex:999 1 620px;min-width:0;display:flex;flex-direction:column;gap:16px}
+  .side{flex:1 1 300px;display:flex;flex-direction:column;gap:16px}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .stat .num{font-family:'Space Grotesk',Inter,sans-serif;font-size:26px;font-weight:600;margin-top:4px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:0 8px 10px;border-bottom:1px solid var(--line)}
+  td{padding:12px 8px;border-bottom:1px solid #EEF1F4;vertical-align:top}
+  .scroll{overflow-x:auto}
+  .tag{display:inline-block;padding:3px 8px;border-radius:6px;font-size:12px;font-weight:600;background:#EEF1F4;color:var(--body)}
+  .tag.ok{background:var(--ok-bg);color:var(--ok)}.tag.wait{background:var(--wait-bg);color:var(--wait)}.tag.bad{background:var(--bad-bg);color:var(--bad)}
+  .hidden-val{color:var(--muted);font-style:italic}
+  .approval .err{min-height:0}
+  .approval{border:1px solid #F0D9A8;background:#FFFBF0;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .sms{background:#EEF6EE;border-radius:12px;padding:12px 14px;font-size:14px}
+  .notice{background:var(--brand-soft);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--brand)}
+  .alertbox{background:var(--bad-bg);color:var(--bad);border-radius:12px;padding:12px 14px;font-size:14px;font-weight:500}
+  .doc{display:flex;flex-direction:column;gap:6px}
+  .empty{color:var(--muted);font-size:14px;padding:8px 0}
+  .err{color:var(--bad);font-size:14px;min-height:20px}
+  .center{min-height:80vh;display:flex;align-items:center;justify-content:center}
+  .choice{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid #D5DBE1;border-radius:10px;cursor:pointer}
+  .choice:has(input:checked){border-color:var(--brand);background:var(--brand-soft)}
+  .choice input{min-height:auto;margin-top:3px}
+  ul.clean{margin:6px 0 0;padding-left:18px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="brand">
+    <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></div>
+    <div><div class="head" style="font-family:'Space Grotesk',Inter,sans-serif;font-size:20px;font-weight:600;line-height:1.1">CareGuard</div>
+         <div class="small muted">Patient portal</div></div>
+  </div>
+  <div class="row" id="who" hidden>
+    <span id="assistPill" class="pill off"><i></i><span>Assistant off</span></span>
+    <span id="name" style="font-weight:600"></span>
+    <button class="btn sm" id="logout">Log out</button>
+  </div>
+</header>
+
+<!-- ============ Login ============ -->
+<section id="loginView" class="center">
+  <form id="loginForm" class="card" style="width:100%;max-width:400px;display:flex;flex-direction:column;gap:12px">
+    <h2>Log in</h2>
+    <p class="small muted" style="margin:0">Your portal is separate from your AI assistant. Only you can approve requests here.</p>
+    <label for="user">Username</label><input id="user" autocomplete="username" required>
+    <label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password" required>
+    <div class="err" id="loginErr"></div>
+    <button class="btn primary">Log in</button>
+    <p class="small muted" style="margin:0">Demo accounts: <b>riya</b> / care123 · <b>arjun</b> / care456</p>
+  </form>
+</section>
+
+<!-- ============ First-time question + consent ============ -->
+<section id="onboard" class="center" hidden>
+  <div class="card" style="width:100%;max-width:560px;display:flex;flex-direction:column;gap:14px">
+    <h2>Welcome! One quick question</h2>
+    <fieldset style="border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px">
+      <legend style="font-weight:600;margin-bottom:8px">How comfortable are you using apps like this?</legend>
+      <label class="choice"><input type="radio" name="comfort" value="high"><span><b>Very comfortable</b><br><span class="small muted">I'll find things in the portal myself.</span></span></label>
+      <label class="choice"><input type="radio" name="comfort" value="low"><span><b>I'd like some help</b><br><span class="small muted">I'd rather just ask for what I need.</span></span></label>
+    </fieldset>
+    <div id="recommend" class="notice" hidden></div>
+    <div id="consentBox" hidden style="display:flex;flex-direction:column;gap:10px">
+      <h3>Turn on your AI caregiver?</h3>
+      <div class="small" style="color:var(--body)">It can find doctors, book appointments, list your bills, make payment links and call for help in an emergency.
+        <ul class="clean"><li>Anything sensitive, like your records or large payments, needs <b>your approval with a one-time code</b>.</li>
+        <li>It never sees the contents of your records. They open only here.</li>
+        <li>It can never pay for you. You can turn it off any time.</li></ul></div>
+      <div class="row"><button class="btn primary" data-consent="true">Turn on the assistant</button><button class="btn" data-consent="false">Not now</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Portal ============ -->
+<section id="app" hidden style="display:flex;flex-direction:column;gap:18px">
+  <nav id="tabs" aria-label="Portal sections"></nav>
+  <div class="layout">
+    <div class="main" id="main"></div>
+    <aside class="side">
+      <section class="card" aria-label="Your phone (simulated)" style="display:flex;flex-direction:column;gap:10px">
+        <h3>📱 Your phone <span class="small muted" style="font-family:Inter;font-weight:400">(simulated SMS)</span></h3>
+        <div id="phone" style="display:flex;flex-direction:column;gap:8px"><div class="empty">Codes for approvals arrive here.</div></div>
+      </section>
+      <section class="card" aria-label="Notices" style="display:flex;flex-direction:column;gap:10px">
+        <h3>Notices</h3>
+        <div id="notices" style="display:flex;flex-direction:column;gap:8px"><div class="empty">Nothing new.</div></div>
+      </section>
+    </aside>
+  </div>
+</section>
+</div>
+
+<script>
+// Everything from the server is escaped before it is put on the page.
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr = n => '₹' + Number(n).toLocaleString('en-IN');
+const when = s => new Date(s).toLocaleString('en-GB', {weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+const clock = ts => new Date(ts * 1000).toLocaleTimeString('en-GB');
+const DEC = {ALLOW: ['ok', 'Allowed'], STEP_UP: ['wait', 'Needed your approval'], DENY: ['bad', 'Blocked']};
+const TABS = [['home','Home'],['approvals','Approvals'],['records','Records'],['diagnosis','Diagnosis'],['doctors','Doctors'],['payments','Payments'],['activity','Assistant activity']];
+
+let TOKEN = localStorage.getItem('cg_token'), ws = null, tab = 'home', D = null, revealed = null;
+const S = {approvals: new Map(), sms: [], delivered: [], notices: [], activity: []};
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, {...opts, headers: {'Content-Type': 'application/json', 'x-patient-key': TOKEN || '', ...(opts.headers || {})}});
+  const body = await r.json().catch(() => ({}));
+  if (r.status === 401 && path !== '/patient/login' && path !== '/patient/reveal') { logout(); throw new Error('Please log in again'); }
+  if (!r.ok) throw new Error(typeof body.detail === 'string' ? body.detail : 'Something went wrong');
+  return body;
+}
+
+// ---------------- Login / logout ----------------
+$('loginForm').onsubmit = async e => {
+  e.preventDefault(); $('loginErr').textContent = '';
+  try {
+    const r = await api('/patient/login', {method: 'POST', body: JSON.stringify({username: $('user').value, password: $('pass').value})});
+    TOKEN = r.token; localStorage.setItem('cg_token', TOKEN); $('pass').value = ''; start();
+  } catch (err) { $('loginErr').textContent = err.message; }
+};
+function logout() {
+  if (TOKEN) fetch('/patient/logout', {method: 'POST', headers: {'x-patient-key': TOKEN}});
+  TOKEN = null; localStorage.removeItem('cg_token'); if (ws) { ws.onclose = null; ws.close(); ws = null; }
+  D = null; revealed = null; tab = 'home'; Object.assign(S, {approvals: new Map(), sms: [], delivered: [], notices: [], activity: []});
+  $('app').hidden = $('onboard').hidden = $('who').hidden = true; $('loginView').hidden = false;
+}
+$('logout').onclick = logout;
+
+async function start() {
+  try { D = await api('/patient/overview'); } catch { return; }
+  $('loginView').hidden = true; $('who').hidden = false; $('name').textContent = D.profile.name;
+  S.approvals = new Map(D.approvals.map(a => [a.approval_id, {...a, got: Date.now()}]));
+  S.activity = D.activity.filter(e => e.type === 'decision').reverse();
+  connect();
+  if (D.assistant.enabled === null || D.assistant.enabled === undefined) { $('onboard').hidden = false; $('app').hidden = true; }
+  else { $('onboard').hidden = true; $('app').hidden = false; }
+  render();
+}
+async function reload() { try { D = await api('/patient/overview'); render(); } catch {} }
+
+// ---------------- First-time question + consent ----------------
+document.querySelectorAll('input[name=comfort]').forEach(r => r.onchange = () => {
+  $('recommend').hidden = false; $('consentBox').hidden = false;
+  $('recommend').textContent = r.value === 'low'
+    ? 'We recommend the AI caregiver: just tell it what you need in plain words.'
+    : "You'll do fine on your own. The AI caregiver is optional and can save you time.";
+});
+document.querySelectorAll('[data-consent]').forEach(b => b.onclick = async () => {
+  D.assistant = await api('/patient/consent', {method: 'POST', body: JSON.stringify({enabled: b.dataset.consent === 'true'})});
+  $('onboard').hidden = true; $('app').hidden = false; render();
+});
+
+// ---------------- Live updates ----------------
+function connect() {
+  if (ws) { ws.onclose = null; ws.close(); }             // stop the old socket from reconnecting itself
+  ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/patient`);
+  ws.onopen = () => ws.send(TOKEN);                      // token goes in the first message, not the URL
+  ws.onclose = e => { if (e.code === 4401) logout(); else if (TOKEN) setTimeout(connect, 2000); };
+  ws.onmessage = e => {
+    const m = JSON.parse(e.data);
+    if (m.type === 'approval_request') { S.approvals.set(m.approval_id, {...m, got: Date.now()}); note(`Your assistant is asking: ${m.summary}`, 'wait'); }
+    if (m.type === 'approval_closed') S.approvals.delete(m.approval_id);
+    if (m.type === 'sms') S.sms.unshift(m);
+    if (m.type === 'secure_delivery') { S.delivered.unshift(m); note(`${m.data.length} record(s) opened in your secure viewer (Approvals tab).`); }
+    if (m.type === 'activity') S.activity.unshift(m);
+    if (m.type === 'notice') note(m.text);
+    if (m.type === 'assistant_status') { D.assistant = {enabled: m.enabled, paused: m.paused}; if (m.note) note(m.note, 'bad'); }
+    if (m.type === 'refresh') return reload();
+    render();
+  };
+}
+function note(text, kind = '') { S.notices.unshift({text, kind, ts: Date.now() / 1000}); S.notices.length = Math.min(S.notices.length, 8); }
+
+// ---------------- Rendering ----------------
+function render() {
+  if (!D) return;
+  const a = D.assistant, pill = $('assistPill');
+  pill.className = 'pill ' + (a.paused ? 'warn' : a.enabled ? 'on' : 'off');
+  pill.lastElementChild.textContent = a.paused ? 'Assistant paused' : a.enabled ? 'Assistant on' : 'Assistant off';
+  $('tabs').innerHTML = TABS.map(([id, label]) => `<button data-tab="${id}" aria-current="${tab === id ? 'page' : 'false'}">${label}${id === 'approvals' && S.approvals.size ? `<span class="count">${S.approvals.size}</span>` : ''}</button>`).join('');
+  $('main').innerHTML = VIEWS[tab]();
+  $('phone').innerHTML = S.sms.length ? S.sms.slice(0, 5).map(m => `<div class="sms">${esc(m.text)}<div class="small muted">${esc(clock(m.ts))}</div></div>`).join('') : '<div class="empty">Codes for approvals arrive here.</div>';
+  $('notices').innerHTML = S.notices.length ? S.notices.map(n => `<div class="${n.kind === 'bad' ? 'alertbox' : 'notice'}">${esc(n.text)}</div>`).join('') : '<div class="empty">Nothing new.</div>';
+}
+$('tabs').onclick = e => { const t = e.target.closest('[data-tab]')?.dataset.tab; if (t) { tab = t; render(); } };
+
+const sensitiveBtn = () => revealed ? '<span class="tag">Sensitive items shown</span>'
+  : `<form class="row" data-form="reveal"><label for="revealPw" class="small">Show sensitive items</label>
+       <input id="revealPw" type="password" placeholder="Your password" style="min-height:36px" required><button class="btn sm">Show</button>
+       <span class="err" id="revealErr"></span></form>`;
+
+const VIEWS = {
+  home() {
+    const unpaid = D.invoices.filter(i => i.status === 'unpaid'), next = D.appointments[0], a = D.assistant;
+    return `
+    <section class="card"><h2>Hello, ${esc(D.profile.name.split(' ')[0])}</h2>
+      <p class="muted" style="margin:6px 0 0">Patient ID ${esc(D.profile.id)} · Age ${esc(D.profile.age)} · Blood group ${esc(D.profile.blood_group)} · Emergency contact ${esc(D.profile.emergency_contact)}</p></section>
+    <div class="grid2">
+      <div class="card stat"><div class="small muted">Waiting for your approval</div><div class="num">${S.approvals.size}</div></div>
+      <div class="card stat"><div class="small muted">Next appointment</div><div class="num" style="font-size:18px">${next ? esc(next.doctor) + '<br>' + esc(when(next.slot)) : 'None booked'}</div></div>
+      <div class="card stat"><div class="small muted">Unpaid bills</div><div class="num">${inr(unpaid.reduce((s, i) => s + i.amount, 0))}</div></div>
+    </div>
+    <section class="card" style="display:flex;flex-direction:column;gap:10px">
+      <h3>Your AI caregiver</h3>
+      ${a.paused ? `<div class="alertbox">Paused ${a.paused === 'auto' ? 'automatically after unusual activity' : 'by hospital staff'}. Staff will review it before it can act again.</div>` : ''}
+      <p class="small" style="margin:0;color:var(--body)">${a.enabled ? 'On. Chat with it in the CareGuard assistant. Sensitive requests will show up under Approvals.' : 'Off. It cannot do anything for you until you turn it on.'}</p>
+      <div class="row"><button class="btn ${a.enabled ? '' : 'primary'}" data-act="toggle">${a.enabled ? 'Turn off the assistant' : 'Turn on the assistant'}</button></div>
+    </section>`;
+  },
+  approvals() {
+    const list = [...S.approvals.values()];
+    return `
+    <section class="card" style="display:flex;flex-direction:column;gap:12px"><h2>Waiting for your approval</h2>
+      ${list.length ? list.map(ap => {
+        const left = Math.max(0, ap.expires_in - Math.round((Date.now() - ap.got) / 1000)), id = esc(ap.approval_id);
+        return `<div class="approval">
+          <div><b>Your AI assistant is asking to:</b><div style="font-size:16px;margin-top:4px">${esc(ap.summary)}</div></div>
+          <div class="small" style="color:var(--bad)">Risk ${esc(ap.score)}/100 · ${ap.why.map(esc).join(' · ')}</div>
+          <div class="small muted">Didn't ask for this? Press Deny. Expires in about ${left} seconds.</div>
+          <form class="row" data-form="approve" data-id="${id}">
+            <label for="otp-${id}" class="small">Code from your phone</label>
+            <input id="otp-${id}" inputmode="numeric" maxlength="6" placeholder="6 digits" style="width:120px" required>
+            <button class="btn primary sm">Approve</button>
+            <button class="btn danger sm" type="button" data-act="deny" data-id="${id}">Deny</button>
+            <button class="btn sm" type="button" data-act="resend" data-id="${id}">Send a new code</button>
+          </form><div class="err" id="st-${id}"></div></div>`; }).join('') : '<div class="empty">Nothing is waiting. When your assistant asks for something sensitive, it appears here.</div>'}
+    </section>
+    <section class="card" style="display:flex;flex-direction:column;gap:10px"><h2>🔒 Secure viewer</h2>
+      <p class="small muted" style="margin:0">Records you approved open here. Your assistant only learns how many were found.</p>
+      ${S.delivered.length ? S.delivered.map(d => `<div class="scroll"><table><thead><tr><th>Year</th><th>Doctor</th><th>Summary</th></tr></thead><tbody>
+        ${d.data.length ? d.data.map(r => `<tr><td>${esc(r.year)}</td><td>${esc(r.doctor)}</td><td>${esc(r.summary)}</td></tr>`).join('') : '<tr><td colspan="3" class="muted">No records matched.</td></tr>'}
+        </tbody></table><div class="small muted" style="margin-top:6px">Opened ${esc(clock(d.ts))}</div></div>`).join('') : '<div class="empty">Nothing opened yet.</div>'}
+    </section>`;
+  },
+  records() {
+    const rows = D.records.map(r => revealed && r.masked ? {...revealed.records.find(x => x.id === r.id), masked: false} : r);
+    return `<section class="card" style="display:flex;flex-direction:column;gap:12px">
+      <div class="row" style="justify-content:space-between"><h2>Medical history</h2>${sensitiveBtn()}</div>
+      <div class="scroll"><table><thead><tr><th>Year</th><th>Doctor</th><th>Area</th><th>Summary</th></tr></thead><tbody>
+      ${rows.sort((a, b) => b.year - a.year).map(r => `<tr><td>${esc(r.year)}</td><td>${esc(r.doctor)}</td><td><span class="tag">${esc(r.category.replace('_', ' '))}</span></td>
+        <td class="${r.masked ? 'hidden-val' : ''}">${esc(r.summary)}</td></tr>`).join('')}
+      </tbody></table></div>
+      <p class="small muted" style="margin:0">Sensitive areas such as mental health stay hidden until you enter your password, even here.</p></section>`;
+  },
+  diagnosis() {
+    const list = D.diagnoses.map(d => revealed && d.masked ? {...revealed.diagnoses.find(x => x.doctor === d.doctor && x.since === d.since), masked: false} : d);
+    return `<section class="card" style="display:flex;flex-direction:column;gap:12px">
+      <div class="row" style="justify-content:space-between"><h2>Current diagnosis</h2>${sensitiveBtn()}</div>
+      <div class="grid2">${list.map(d => `<div class="card" style="padding:16px">
+        <h3 class="${d.masked ? 'hidden-val' : ''}">${esc(d.condition)}</h3>
+        <div class="small muted" style="margin-top:4px">Since ${esc(d.since)} · ${esc(d.doctor)}</div>
+        <div style="margin-top:8px"><span class="tag">${esc(d.status)}</span></div>
+        ${d.masked ? '<div class="small hidden-val" style="margin-top:8px">Care plan hidden</div>' : `<ul class="clean small">${d.care.map(c => `<li>${esc(c)}</li>`).join('')}</ul>`}
+      </div>`).join('')}</div>
+      <p class="small muted" style="margin:0">This is a summary from your doctors. Ask them before changing any treatment.</p></section>`;
+  },
+  doctors() {
+    return `<section class="card" style="display:flex;flex-direction:column;gap:12px"><h2>Doctors</h2>
+      <div class="grid2">${D.doctors.map(d => `<div class="card doc" style="padding:16px">
+        <div class="row" style="justify-content:space-between"><h3>${esc(d.name)}</h3>${d.in_care_team ? '<span class="tag ok">Your care team</span>' : ''}</div>
+        <div class="small" style="text-transform:capitalize">${esc(d.specialty)}</div>
+        <div class="small muted">${esc(d.qualification)}</div>
+        <div class="small muted">${esc(d.experience)} years · ${esc(d.hospital)} · Fee ${inr(d.fee)}</div>
+        <div class="small" style="color:var(--body)">${esc(d.bio)}</div>
+        <div class="small">Next free: ${d.slots.length ? esc(when(d.slots[0])) : 'none'}</div>
+      </div>`).join('')}</div></section>`;
+  },
+  payments() {
+    const unpaid = D.invoices.filter(i => i.status === 'unpaid');
+    return `<section class="card" style="display:flex;flex-direction:column;gap:12px"><h2>Bills to pay</h2>
+      ${unpaid.length ? `<div class="scroll"><table><thead><tr><th>Bill</th><th>For</th><th>Amount</th><th></th></tr></thead><tbody>
+        ${unpaid.map(i => `<tr><td>${esc(i.id)}</td><td>${esc(i.description)}</td><td>${inr(i.amount)}</td>
+          <td><form class="row" data-form="pay" data-id="${esc(i.id)}"><label class="small" for="m-${esc(i.id)}" style="position:absolute;left:-9999px">Method</label>
+            <select id="m-${esc(i.id)}" style="min-height:36px"><option>UPI</option><option>Card</option><option>Net banking</option></select>
+            <button class="btn primary sm">Pay ${inr(i.amount)}</button></form></td></tr>`).join('')}
+      </tbody></table></div>` : '<div class="empty">All paid. Nothing due.</div>'}
+      <p class="small muted" style="margin:0">Your assistant can make a payment link, but only you can pay, and only on a CareGuard page.</p></section>
+    <section class="card" style="display:flex;flex-direction:column;gap:12px"><h2>Previous transactions</h2>
+      <div class="scroll"><table><thead><tr><th>Date</th><th>Ref</th><th>For</th><th>Method</th><th>Amount</th></tr></thead><tbody>
+      ${[...D.transactions].reverse().map(t => `<tr><td>${esc(t.date)}</td><td>${esc(t.id)}</td><td>${esc(t.description)}</td><td>${esc(t.method)}</td><td>${inr(t.amount)}</td></tr>`).join('')}
+      </tbody></table></div></section>`;
+  },
+  activity() {
+    return `<section class="card" style="display:flex;flex-direction:column;gap:12px"><h2>What your assistant tried</h2>
+      <p class="small muted" style="margin:0">Every request your AI assistant made, and what CareGuard decided.</p>
+      ${S.activity.length ? `<div class="scroll"><table><thead><tr><th>Time</th><th>Request</th><th>Decision</th><th>Why</th></tr></thead><tbody>
+        ${S.activity.map(e => { const [cls, label] = DEC[e.decision] || ['', e.decision];
+          return `<tr><td>${esc(clock(e.ts))}</td><td style="font-family:'JetBrains Mono',monospace;font-size:13px">${esc(e.tool)}</td>
+            <td><span class="tag ${cls}">${esc(label)}</span></td><td class="small">${e.why.map(esc).join(' · ')}</td></tr>`; }).join('')}
+      </tbody></table></div>` : '<div class="empty">No requests yet.</div>'}</section>`;
+  },
+};
+
+// ---------------- Actions ----------------
+$('main').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, kind = f.dataset.form;
+  try {
+    if (kind === 'approve') {
+      await api(`/patient/approvals/${encodeURIComponent(f.dataset.id)}/approve`, {method: 'POST', body: JSON.stringify({otp: f.querySelector('input').value})});
+      S.approvals.delete(f.dataset.id); note('Approved. The request will now go ahead.'); render();
+    }
+    if (kind === 'reveal') {
+      revealed = await api('/patient/reveal', {method: 'POST', body: JSON.stringify({password: $('revealPw').value})}); render();
+    }
+    if (kind === 'pay') {
+      const t = await api(`/patient/invoices/${encodeURIComponent(f.dataset.id)}/pay`, {method: 'POST', body: JSON.stringify({method: f.querySelector('select').value})});
+      note(`Paid ${inr(t.amount)} for ${t.description}. Ref ${t.id}.`); await reload();
+    }
+  } catch (err) {
+    const box = kind === 'approve' ? $('st-' + f.dataset.id) : kind === 'reveal' ? $('revealErr') : null;
+    if (box) box.textContent = err.message; else { note(err.message.charAt(0).toUpperCase() + err.message.slice(1) + '.', 'bad'); await reload(); }
+  }
+});
+$('main').addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  try {
+    if (b.dataset.act === 'deny') { await api(`/patient/approvals/${encodeURIComponent(b.dataset.id)}/deny`, {method: 'POST'}); S.approvals.delete(b.dataset.id); note('Denied. Your assistant was told no.'); }
+    if (b.dataset.act === 'resend') { await api(`/patient/approvals/${encodeURIComponent(b.dataset.id)}/resend`, {method: 'POST'}); }
+    if (b.dataset.act === 'toggle') { D.assistant = await api('/patient/consent', {method: 'POST', body: JSON.stringify({enabled: !D.assistant.enabled})}); }
+  } catch (err) { note(err.message, 'bad'); }
+  render();
+});
+setInterval(() => { if (tab === 'approvals' && S.approvals.size && !document.activeElement?.id?.startsWith('otp-')) render(); }, 5000);
+
+if (TOKEN) start();
+</script>
+</body>
+</html>
