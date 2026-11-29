@@ -98,7 +98,3 @@ pay.html       secure payment page
 demo.py        scripted agent for testing without an LLM
 ```
 
-## Limitations
-
-This is a prototype for learning and demos. **Do not use it with real patient data.** Data lives in memory and resets on restart, SMS codes are simulated on screen, the demo logins and staff key are stand-ins for real identity and MFA, and payments are not real.
-
