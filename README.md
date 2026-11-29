@@ -56,7 +56,7 @@ pip install -r requirements.txt
 CAREGUARD_STAFF_KEY=demo123 uvicorn gateway:app --reload
 ```
 
-**Terminal 2 — AI agent** (keep your key out of files and shell history; on macOS, store it once in Keychain)
+**Terminal 2 — AI agent** (keep your key out of files and shell history. on macOS, store it once in Keychain)
 ```bash
 security add-generic-password -a "$USER" -s groq-api-key -w        # once: paste your key when asked
 export GROQ_API_KEY=$(security find-generic-password -a "$USER" -s groq-api-key -w)
@@ -76,14 +76,14 @@ See [DEMO.md](DEMO.md) for a step-by-step demo.
 
 | Threat | What CareGuard does |
 |---|---|
-| Prompt injection / hijacked AI | AI is untrusted. It can only *ask*; the gateway decides every action. |
+| Prompt injection / hijacked AI | AI is untrusted. It can only *ask*. the gateway decides every action. |
 | AI reading private records | Records go straight to the patient's portal. The AI gets a count only. |
-| Approval phishing | The approval card shows exactly what is being approved; the code goes to the patient, never through the AI. |
+| Approval phishing | The approval card shows exactly what is being approved. the code goes to the patient, never through the AI. |
 | Approved token reused for something bigger | Tokens are bound to a hash of the exact action, expire in 60 seconds and work once. |
-| Injected HTML or extra fields | Every parameter is checked against a strict format; anything else is rejected. All pages escape server data. |
-| Fake payment links | Only the gateway makes links; the chat only turns real CareGuard links into buttons; only the right logged-in patient can pay. |
+| Injected HTML or extra fields | Every parameter is checked against a strict format. anything else is rejected. All pages escape server data. |
+| Fake payment links | Only the gateway makes links. the chat only turns real CareGuard links into buttons. only the right logged-in patient can pay. |
 | Slow, quiet attacks | Behaviour monitor flags probing and bursts, adds extra checks, and auto-pauses after repeated blocks. |
-| Covering tracks | Hash-chained audit log; staff can verify the chain. |
+| Covering tracks | Hash-chained audit log. staff can verify the chain. |
 | Credentials in logs | Keys and tokens are sent as the first WebSocket message, never in URLs. |
 
 ## Project structure
